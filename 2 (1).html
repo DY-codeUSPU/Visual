@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Методы построения сечений многогранников</title>
+    <style>
+        :root {
+  /* Primitive Color Tokens */
+  --color-white: rgba(255, 255, 255, 1);
+  --color-black: rgba(0, 0, 0, 1);
+  --color-cream-50: rgba(252, 252, 249, 1);
+  --color-cream-100: rgba(255, 255, 253, 1);
+  --color-gray-200: rgba(245, 245, 245, 1);
+  --color-gray-300: rgba(167, 169, 169, 1);
+  --color-gray-400: rgba(119, 124, 124, 1);
+  --color-slate-500: rgba(98, 108, 113, 1);
+  --color-brown-600: rgba(94, 82, 64, 1);
+  --color-charcoal-700: rgba(31, 33, 33, 1);
+  --color-charcoal-800: rgba(38, 40, 40, 1);
+  --color-slate-900: rgba(19, 52, 59, 1);
+  --color-teal-300: rgba(50, 184, 198, 1);
+  --color-teal-400: rgba(45, 166, 178, 1);
+  --color-teal-500: rgba(33, 128, 141, 1);
+  --color-teal-600: rgba(29, 116, 128, 1);
+  --color-teal-700: rgba(26, 104, 115, 1);
+  --color-teal-800: rgba(41, 150, 161, 1);
+  --color-red-400: rgba(255, 84, 89, 1);
+  --color-red-500: rgba(192, 21, 47, 1);
+  --color-orange-400: rgba(230, 129, 97, 1);
+  --color-orange-500: rgba(168, 75, 47, 1);
+
+  --color-brown-600-rgb: 94, 82, 64;
+  --color-teal-500-rgb: 33, 128, 141;
+  --color-slate-900-rgb: 19, 52, 59;
+  --color-slate-500-rgb: 98, 108, 113;
+  --color-red-500-rgb: 192, 21, 47;
+  --color-red-400-rgb: 255, 84, 89;
+  --color-orange-500-rgb: 168, 75, 47;
+  --color-orange-400-rgb: 230, 129, 97;
+
+  --color-bg-1: rgba(59, 130, 246, 0.08);
+  --color-bg-2: rgba(245, 158, 11, 0.08);
+  --color-bg-3: rgba(34, 197, 94, 0.08);
+  --color-bg-4: rgba(239, 68, 68, 0.08);
+  --color-bg-5: rgba(147, 51, 234, 0.08);
+  --color-bg-6: rgba(249, 115, 22, 0.08);
+  --color-bg-7: rgba(236, 72, 153, 0.08);
+  --color-bg-8: rgba(6, 182, 212, 0.08);
+
+  /* ИЗМЕНЕНИЯ ДЛЯ СВЕТЛОЙ ТЕМЫ */
+  --color-background: var(--color-white); /* БЕЛЫЙ ФОН */
+  --color-surface: var(--color-white); /* БЕЛАЯ ПОВЕРХНОСТЬ */
+  --color-text: var(--color-black); /* ЧЕРНЫЙ ТЕКСТ */
+  --color-text-secondary: var(--color-gray-400); /* ТЕМНО-СЕРЫЙ ВТОРИЧНЫЙ ТЕКСТ */
+  --color-primary: var(--color-teal-500);
+  --color-primary-hover: var(--color-teal-600);
+  --color-primary-active: var(--color-teal-700);
+  --color-secondary: rgba(0, 0, 0, 0.08); /* СВЕТЛО-СЕРЫЙ ВТОРИЧНЫЙ ФОН */
+  --color-secondary-hover: rgba(0, 0, 0, 0.12);
+  --color-secondary-active: rgba(0, 0, 0, 0.15);
+  --color-border: rgba(0, 0, 0, 0.2); /* ТЕМНЫЙ БОРДЮР */
+  --color-btn-primary-text: var(--color-cream-50);
+  --color-card-border: rgba(0, 0, 0, 0.12); /* ТЕМНЫЙ БОРДЮР КАРТЫ */
+  --color-card-border-inner: rgba(0, 0, 0, 0.12);
+  --color-error: var(--color-red-500);
+  --color-success: var(--color-teal-500);
+  --color-warning: var(--color-orange-500);
+  --color-info: var(--color-slate-500);
+  --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
+  --color-select-caret: rgba(var(--color-slate-900-rgb), 0.8);
+
+  --focus-ring: 0 0 0 3px var(--color-focus-ring);
+  --focus-outline: 2px solid var(--color-primary);
+
+  --font-family-base: "FKGroteskNeue", "Geist", "Inter", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-base: 14px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 20px;
+  --font-size-3xl: 24px;
+  --font-size-4xl: 30px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 550;
+  --font-weight-bold: 600;
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  --radius-base: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04),
+    0 2px 4px -1px rgba(0, 0, 0, 0.02);
+
+  --duration-normal: 250ms;
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  /* Переопределение для темной темы также, чтобы она не перебила светлые цвета, если пользователь использует темную тему, но хочет белый фон */
+  :root {
+    --color-gray-400-rgb: 119, 124, 124;
+    --color-teal-300-rgb: 50, 184, 198;
+    --color-gray-300-rgb: 167, 169, 169;
+    --color-gray-200-rgb: 245, 245, 245;
+
+    --color-bg-1: rgba(59, 130, 246, 0.08);
+    --color-bg-2: rgba(245, 158, 11, 0.08);
+    --color-bg-3: rgba(34, 197, 94, 0.08);
+    --color-bg-4: rgba(239, 68, 68, 0.08);
+    --color-bg-5: rgba(147, 51, 234, 0.08);
+    --color-bg-6: rgba(249, 115, 22, 0.08);
+    --color-bg-7: rgba(236, 72, 153, 0.08);
+    --color-bg-8: rgba(6, 182, 212, 0.08);
+
+    --color-background: var(--color-white); /* БЕЛЫЙ ФОН */
+    --color-surface: var(--color-white); /* БЕЛАЯ ПОВЕРХНОСТЬ */
+    --color-text: var(--color-black); /* ЧЕРНЫЙ ТЕКСТ */
+    --color-text-secondary: var(--color-gray-400); /* ТЕМНО-СЕРЫЙ ВТОРИЧНЫЙ ТЕКСТ */
+    --color-primary: var(--color-teal-500);
+    --color-primary-hover: var(--color-teal-600);
+    --color-primary-active: var(--color-teal-700);
+    --color-secondary: rgba(0, 0, 0, 0.08); /* СВЕТЛО-СЕРЫЙ ВТОРИЧНЫЙ ФОН */
+    --color-secondary-hover: rgba(0, 0, 0, 0.12);
+    --color-secondary-active: rgba(0, 0, 0, 0.15);
+    --color-border: rgba(0, 0, 0, 0.2); /* ТЕМНЫЙ БОРДЮР */
+    --color-error: var(--color-red-500);
+    --color-success: var(--color-teal-500);
+    --color-warning: var(--color-orange-500);
+    --color-info: var(--color-slate-500);
+    --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
+    --color-btn-primary-text: var(--color-cream-50);
+    --color-card-border: rgba(0, 0, 0, 0.12); /* ТЕМНЫЙ БОРДЮР КАРТЫ */
+    --color-card-border-inner: rgba(0, 0, 0, 0.12);
+  }
+}
+
+@font-face {
+  font-family: 'FKGroteskNeue';
+  src: url('https://r2cdn.perplexity.ai/fonts/FKGroteskNeue.woff2')
+    format('woff2');
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-family-base);
+    background-color: var(--color-background);
+    color: var(--color-text);
+    line-height: var(--line-height-normal);
+    -webkit-font-smoothing: antialiased;
+}
+
+.presentation {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative; /* Добавлено для позиционирования навигации */
+}
+
+.slide {
+    display: none;
+    flex: 1;
+    padding: var(--space-32);
+    flex-direction: column;
+    overflow-y: auto; /* Добавлено для прокрутки контента, если он не помещается */
+    padding-bottom: 120px; /* Добавлено, чтобы контент не перекрывался навигацией */
+}
+
+.slide.active {
+    display: flex;
+}
+
+.slide-header {
+    margin-bottom: var(--space-32);
+}
+
+.slide-title {
+    font-size: 36px;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+    margin-bottom: var(--space-12);
+}
+
+.slide-subtitle {
+    font-size: var(--font-size-xl);
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-normal);
+}
+
+.slide-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-24);
+}
+
+/* Title Slide */
+.title-slide .slide-content {
+    align-items: center;
+    text-align: center;
+    padding: var(--space-32);
+}
+
+.title-slide .slide-title {
+    font-size: 48px;
+    margin-bottom: var(--space-24);
+}
+
+.title-slide .slide-subtitle {
+    font-size: var(--font-size-2xl);
+    max-width: 800px;
+    line-height: 1.6;
+}
+
+/* Definitions Slide - Spatial Proximity */
+.definitions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-32);
+    align-items: start;
+}
+
+.definition-item {
+    display: flex;
+    gap: var(--space-16);
+    align-items: flex-start;
+    background: var(--color-bg-1);
+    padding: var(--space-20);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-card-border);
+}
+
+.definition-text {
+    flex: 1;
+}
+
+.definition-term {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+    margin-bottom: var(--space-8);
+}
+
+.definition-desc {
+    font-size: var(--font-size-lg);
+    line-height: 1.6;
+}
+
+.definition-visual {
+    width: 180px;
+    height: 180px;
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--color-primary);
+    flex-shrink: 0;
+}
+
+/* Rules Slide - Signaling */
+.rules-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-24);
+}
+
+.rule-item {
+    background: var(--color-bg-2);
+    padding: var(--space-20);
+    border-radius: var(--radius-lg);
+    border: 2px solid var(--color-warning);
+    position: relative;
+}
+
+.rule-number {
+    position: absolute;
+    top: -12px;
+    left: var(--space-16);
+    background: var(--color-warning);
+    color: var(--color-white);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-lg);
+}
+
+.rule-title {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: var(--space-8);
+    color: var(--color-text);
+    padding-top: var(--space-8);
+}
+
+.rule-text {
+    font-size: var(--font-size-base);
+    line-height: 1.5;
+    color: var(--color-text);
+}
+
+/* Method Overview - Spatial Proximity */
+.method-steps {
+    display: flex;
+    gap: var(--space-24);
+    margin-top: var(--space-24);
+}
+
+.method-step {
+    flex: 1;
+    background: var(--color-bg-3);
+    padding: var(--space-20);
+    border-radius: var(--radius-lg);
+    border: 2px solid var(--color-primary);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+}
+
+.step-number {
+    width: 40px;
+    height: 40px;
+    background: var(--color-primary);
+    color: var(--color-btn-primary-text);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: var(--space-8);
+}
+
+.step-title {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+}
+
+.step-desc {
+    font-size: var(--font-size-base);
+    line-height: 1.5;
+}
+
+.method-description {
+    background: var(--color-bg-1);
+    padding: var(--space-20);
+    border-radius: var(--radius-lg);
+    font-size: var(--font-size-lg);
+    line-height: 1.6;
+    border-left: 4px solid var(--color-primary);
+}
+
+/* Example Slide - Temporal Proximity */
+.example-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-32);
+    align-items: start;
+}
+
+.example-visual {
+    background: var(--color-surface);
+    border: 2px solid var(--color-primary);
+    border-radius: var(--radius-lg);
+    padding: var(--space-24);
+    height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cube-diagram {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.example-steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+}
+
+.example-title {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: var(--space-16);
+    color: var(--color-primary);
+}
+
+.example-step {
+    background: var(--color-bg-1);
+    padding: var(--space-16);
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--color-primary);
+    display: flex;
+    gap: var(--space-12);
+    align-items: flex-start;
+}
+
+.example-step-number {
+    background: var(--color-primary);
+    color: var(--color-btn-primary-text);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--font-weight-bold);
+    flex-shrink: 0;
+}
+
+.example-step-text {
+    font-size: var(--font-size-base);
+    line-height: 1.5;
+    padding-top: 2px;
+}
+
+/* Auxiliary Method Slide */
+.key-difference {
+    background: var(--color-bg-4);
+    border: 3px solid var(--color-error);
+    padding: var(--space-20);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-24);
+}
+
+.key-difference-title {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-error);
+    margin-bottom: var(--space-8);
+}
+
+.key-difference-text {
+    font-size: var(--font-size-lg);
+    line-height: 1.5;
+}
+
+.advantages-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+}
+
+.advantages-list li {
+    padding-left: var(--space-24);
+    position: relative;
+    font-size: var(--font-size-lg);
+    line-height: 1.6;
+}
+
+.advantages-list li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: var(--color-primary);
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-2xl);
+}
+
+/* Combined Method */
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-24);
+    margin-top: var(--space-24);
+}
+
+.feature-box {
+    background: var(--color-bg-5);
+    padding: var(--space-20);
+    border-radius: var(--radius-lg);
+    border: 2px solid var(--color-primary);
+}
+
+.feature-title {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+    margin-bottom: var(--space-12);
+}
+
+.feature-text {
+    font-size: var(--font-size-base);
+    line-height: 1.5;
+}
+
+/* Comparison Table - Signaling */
+.comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 2px solid var(--color-card-border);
+}
+
+.comparison-table th {
+    background: var(--color-primary);
+    color: var(--color-btn-primary-text);
+    padding: var(--space-16);
+    text-align: left;
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-lg);
+}
+
+.comparison-table td {
+    padding: var(--space-16);
+    border-bottom: 1px solid var(--color-card-border);
+    font-size: var(--font-size-base);
+    line-height: 1.5;
+}
+
+.comparison-table tr:nth-child(2) {
+    background: var(--color-bg-1);
+}
+
+.comparison-table tr:nth-child(3) {
+    background: var(--color-bg-2);
+}
+
+.comparison-table tr:nth-child(4) {
+    background: var(--color-bg-3);
+}
+
+.comparison-table tr:last-child td {
+    border-bottom: none;
+}
+
+.method-name {
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+}
+
+/* Navigation */
+.navigation {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-16);
+    padding: var(--space-24);
+    border-top: 1px solid var(--color-card-border);
+    
+    /* Изменения для наложения */
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: var(--color-background); /* Фон, чтобы текст под ним не просвечивал */
+    z-index: 10;
+}
+
+.nav-btn {
+    padding: var(--space-12) var(--space-24);
+    background: var(--color-primary);
+    color: var(--color-btn-primary-text);
+    border: none;
+    border-radius: var(--radius-base);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: all var(--duration-normal) var(--ease-standard);
+    font-family: var(--font-family-base);
+}
+
+.nav-btn:hover {
+    background: var(--color-primary-hover);
+}
+
+.nav-btn:active {
+    background: var(--color-primary-active);
+}
+
+.nav-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.nav-btn.home-btn {
+    background: var(--color-secondary);
+    color: var(--color-text);
+}
+
+.nav-btn.home-btn:hover {
+    background: var(--color-secondary-hover);
+}
+
+.slide-counter {
+    font-size: var(--font-size-base);
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-medium);
+}
+
+/* SVG Diagrams */
+.svg-diagram {
+    width: 100%;
+    height: 100%;
+}
+
+/* --- Стили для модального окна (лайтбокса) --- */
+.modal {
+    display: none; 
+    position: fixed; 
+    z-index: 1000; 
+    padding-top: 60px; 
+    left: 0;
+    top: 0;
+    width: 100%; 
+    height: 100%; 
+    overflow: auto; 
+    background-color: rgba(0, 0, 0, 0.9); /* Черный с прозрачностью */
+}
+
+.modal-content {
+    margin: auto;
+    display: block;
+    width: auto;
+    max-width: 90%;
+    max-height: 90vh; /* Ограничиваем высоту видимой областью */
+    object-fit: contain;
+}
+
+/* Кнопка закрытия */
+.close {
+    position: absolute;
+    top: 15px;
+    right: 35px;
+    color: #f1f1f1;
+    font-size: 40px;
+    font-weight: bold;
+    transition: 0.3s;
+    cursor: pointer;
+}
+
+.close:hover,
+.close:focus {
+    color: #bbb;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* Курсор, указывающий на кликабельность */
+.definition-visual img,
+.method-step img,
+.example-visual img,
+.slide-content img {
+    cursor: zoom-in;
+}
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <div class="slide title-slide active" data-slide="1">
+            <div class="slide-content">
+                <h1 class="slide-title">Методы построения сечений многогранников</h1>
+                <p class="slide-subtitle">Разработка учебного материала в соответствии с принципами когнитивной теории мультимедийного обучения (Р. Майер)</p>
+            </div>
+        </div>
+
+        <div class="slide" data-slide="2">
+            <div class="slide-header">
+                <h2 class="slide-title">Основные определения</h2>
+                <p class="slide-subtitle">Принцип: когерентность, пространственная смежность</p>
+            </div>
+            <div class="slide-content">
+                <div class="definitions-grid">
+                    <div class="definition-item">
+                        <div class="definition-text">
+                            <h3 class="definition-term">Сечение многогранника</h3>
+                            <p class="definition-desc">Плоский многоугольник, у которого <strong>вершины принадлежат ребрам</strong>, а <strong>стороны — граням</strong> многогранника</p>
+                        </div>
+                        <div class="definition-visual">
+                            <img src="images/1.png" alt="Сечение многогранника" class="svg-diagram" onclick="openModal(this)" style="object-fit: contain; width: 100%; height: 100%;">
+                        </div>
+                    </div>
+                    <div class="definition-item">
+                        <div class="definition-text">
+                            <h3 class="definition-term">Секущая плоскость</h3>
+                            <p class="definition-desc">Плоскость, которая <strong>пересекает многогранник</strong> таким образом, что с обеих сторон от неё находятся точки многогранника</p>
+                        </div>
+                        <div class="definition-visual">
+                            <img src="images/11.png" alt="Секущая плоскость" class="svg-diagram" onclick="openModal(this)" style="object-fit: contain; width: 100%; height: 100%;">
+                        </div>
+                    </div>
+                </div>
+                <div class="definition-item" style="margin-top: var(--space-24);">
+                    <div class="definition-text">
+                        <h3 class="definition-term">След секущей плоскости</h3>
+                        <p class="definition-desc">Прямая, по которой <strong>секущая плоскость пересекает</strong> плоскость какой-либо грани многогранника</p>
+                    </div>
+                    <div class="definition-visual">
+                        <img src="images/1.3.png" alt="След секущей плоскости" class="svg-diagram" onclick="openModal(this)" style="object-fit: contain; width: 100%; height: 100%;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-slide="3">
+            <div class="slide-header">
+                <h2 class="slide-title">Аксиомы и правила построения сечений</h2>
+                <p class="slide-subtitle">Принцип: сигнализация, когерентность</p>
+            </div>
+            <div class="slide-content">
+                <div class="rules-list">
+                    <div class="rule-item">
+                        <div class="rule-number">1</div>
+                        <h3 class="rule-title">Правило соединения</h3>
+                        <p class="rule-text">Если две точки принадлежат одной грани многогранника, их можно соединить отрезком, принадлежащим этой грани</p>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-number">2</div>
+                        <h3 class="rule-title">Правило параллельности граней</h3>
+                        <p class="rule-text">Если плоскость пересекает одну из параллельных граней по линии, то вторую грань она пересекает по линии, параллельной первой</p>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-number">3</div>
+                        <h3 class="rule-title">Замкнутость сечения</h3>
+                        <p class="rule-text">Сечение должно образовывать единую замкнутую фигуру</p>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-number">4</div>
+                        <h3 class="rule-title">Использование аксиом стереометрии</h3>
+                        <p class="rule-text">Построение основано на аксиомах принадлежности и пересечения плоскостей</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-slide="4">
+            <div class="slide-header">
+                <h2 class="slide-title">Метод следов — Основная идея</h2>
+                <p class="slide-subtitle">Принцип: пространственная смежность</p>
+            </div>
+            <div class="slide-content">
+                <div class="method-description">
+                    Универсальный метод, основанный на построении следа секущей плоскости на одной из граней (обычно на основании)
+                </div>
+                <div class="method-steps">
+                    <div class="method-step">
+                        <div class="step-number">1</div>
+                        <h3 class="step-title">Построение основного следа</h3>
+                        <p class="step-desc">Строится линия пересечения (след) секущей плоскости с плоскостью основания многогранника или одной из граней</p>
+                        <img src="images/2.1.png" alt="Шаг 1" class="svg-diagram" onclick="openModal(this)" style="object-fit: contain; margin-top: auto; max-height: 120px;">
+                    </div>
+                    <div class="method-step">
+                        <div class="step-number">2</div>
+                        <h3 class="step-title">Нахождение точек пересечения</h3>
+                        <p class="step-desc">Находятся точки пересечения секущей плоскости с ребрами многогранника, используя след и известные точки</p>
+                        <img src="images/1.2.png" alt="Шаг 2" class="svg-diagram" onclick="openModal(this)" style="object-fit: contain; margin-top: auto; max-height: 120px;">
+                    </div>
+                    <div class="method-step">
+                        <div class="step-number">3</div>
+                        <h3 class="step-title">Построение и штриховка</h3>
+                        <p class="step-desc">Строится замкнутая фигура сечения и заштриховывается</p>
+                        <img src="images/2.3.png" alt="Шаг 3" class="svg-diagram" onclick="openModal(this)" style="object-fit: contain; margin-top: auto; max-height: 120px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-slide="6">
+            <div class="slide-header">
+                <h2 class="slide-title">Метод вспомогательных сечений</h2>
+                <p class="slide-subtitle">Принцип: сигнализация, пространственная смежность</p>
+            </div>
+            <div class="slide-content">
+                <div class="key-difference">
+                    <h3 class="key-difference-title">⚠ Ключевое отличие</h3>
+                    <p class="key-difference-text">Используется, когда след находится вне пределов чертежа или затруднено его построение</p>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-32); align-items: start;">
+                    <div>
+                        <div class="method-description">
+                            Метод основан на построении вспомогательных плоскостей, которые не выходят за пределы многогранника и содержат две или более известные точки сечения
+                        </div>
+                        <div style="margin-top: var(--space-24);">
+                            <h4 style="font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); margin-bottom: var(--space-16); color: var(--color-primary);">→ Когда использовать:</h4>
+                            <p style="background: var(--color-bg-2); padding: var(--space-16); border-radius: var(--radius-md); font-size: var(--font-size-lg); border-left: 4px solid var(--color-warning);">Когда след выходит за пределы листа или очень далеко от фигуры</p>
+                        </div>
+                    </div>
+                    <div style="background: var(--color-surface); border: 2px solid var(--color-primary); border-radius: var(--radius-lg); padding: var(--space-24);">
+                        <img src="images/3.png" alt="Вспомогательный метод" class="svg-diagram" onclick="openModal(this)" style="object-fit: contain; width: 100%; height: 200px; margin-bottom: var(--space-16);">
+                        
+                        <h4 style="font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); margin-top: var(--space-16); margin-bottom: var(--space-12);">Преимущества:</h4>
+                        <ul class="advantages-list">
+                            <li>Удобен при построении сложных сечений</li>
+                            <li>Не требует нахождения следа вне чертежа</li>
+                            <li>Универсален для пирамид и призм</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-slide="6">
+            <div class="slide-header">
+                <h2 class="slide-title">Метод вспомогательных сечений</h2>
+                <p class="slide-subtitle">Принцип: сигнализация, пространственная смежность</p>
+            </div>
+            <div class="slide-content">
+                <div class="key-difference">
+                    <h3 class="key-difference-title">⚠ Ключевое отличие</h3>
+                    <p class="key-difference-text">Используется, когда след находится вне пределов чертежа или затруднено его построение</p>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-32); align-items: start;">
+                    <div>
+                        <div class="method-description">
+                            Метод основан на построении вспомогательных плоскостей, которые не выходят за пределы многогранника и содержат две или более известные точки сечения
+                        </div>
+                        <div style="margin-top: var(--space-24);">
+                            <h4 style="font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); margin-bottom: var(--space-16); color: var(--color-primary);">→ Когда использовать:</h4>
+                            <p style="background: var(--color-bg-2); padding: var(--space-16); border-radius: var(--radius-md); font-size: var(--font-size-lg); border-left: 4px solid var(--color-warning);">Когда след выходит за пределы листа или очень далеко от фигуры</p>
+                        </div>
+                    </div>
+                    <div style="background: var(--color-surface); border: 2px solid var(--color-primary); border-radius: var(--radius-lg); padding: var(--space-24);">
+                        <img src="images/3.png" alt="Вспомогательный метод" class="svg-diagram" onclick="openModal(this)" style="object-fit: contain; width: 100%; height: 200px; margin-bottom: var(--space-16);">
+                        
+                        <h4 style="font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); margin-top: var(--space-16); margin-bottom: var(--space-12);">Преимущества:</h4>
+                        <ul class="advantages-list">
+                            <li>Удобен при построении сложных сечений</li>
+                            <li>Не требует нахождения следа вне чертежа</li>
+                            <li>Универсален для пирамид и призм</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-slide="7">
+            <div class="slide-header">
+                <h2 class="slide-title">Комбинированный метод</h2>
+                <p class="slide-subtitle">Принцип: когерентность</p>
+            </div>
+            <div class="slide-content">
+                <div class="method-description">
+                    <strong>Определение:</strong> Сочетание приемов метода следов, метода вспомогательных сечений и применения теорем о параллельности прямых и плоскостей в пространстве
+                </div>
+                <div class="features-grid">
+                    <div class="feature-box">
+                        <h3 class="feature-title">Гибкость</h3>
+                        <p class="feature-text">Позволяет выбирать оптимальный приём для каждого этапа построения</p>
+                    </div>
+                    <div class="feature-box">
+                        <h3 class="feature-title">Применение теорем</h3>
+                        <p class="feature-text">На некоторых этапах используются теоремы о параллельности</p>
+                    </div>
+                    <div class="feature-box">
+                        <h3 class="feature-title">Комбинирование подходов</h3>
+                        <p class="feature-text">Разные части одного сечения могут строиться разными методами</p>
+                    </div>
+                </div>
+                <div style="margin-top: var(--space-32); background: var(--color-bg-1); padding: var(--space-24); border-radius: var(--radius-lg); border: 2px solid var(--color-card-border);">
+                    <img src="images/4.png" alt="Схема выбора метода" class="svg-diagram" onclick="openModal(this)" style="object-fit: contain; width: 100%; height: auto; max-height: 200px;">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-slide="8">
+            <div class="slide-header">
+                <h2 class="slide-title">Сравнение методов построения сечений</h2>
+                <p class="slide-subtitle">Принцип: сигнализация</p>
+            </div>
+            <div class="slide-content">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Метод</th>
+                            <th style="width: 25%;">Когда использовать</th>
+                            <th style="width: 30%;">Преимущества</th>
+                            <th style="width: 25%;">Недостатки</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="method-name">Метод следов</span></td>
+                            <td>Когда след лежит на чертеже или недалеко от фигуры</td>
+                            <td>Наглядно, последовательно, универсален</td>
+                            <td>Если след далеко, чертеж становится неудобным</td>
+                        </tr>
+                        <tr>
+                            <td><span class="method-name">Метод вспомогательных сечений</span></td>
+                            <td>Когда след выходит за пределы чертежа</td>
+                            <td>Удобнее при сложных конфигурациях, не выходит за пределы</td>
+                            <td>Требует большего количества вспомогательных построений</td>
+                        </tr>
+                        <tr>
+                            <td><span class="method-name">Комбинированный метод</span></td>
+                            <td>Для сложных сечений, требующих разных подходов</td>
+                            <td>Наиболее гибкий, объединяет достоинства обоих методов</td>
+                            <td>Требует хорошего понимания всех методов</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Назад</button>
+            <span class="slide-counter" id="slideCounter">1 / 8</span>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Вперед →</button>
+            <button class="nav-btn home-btn" id="homeBtn" onclick="goToSlide(1)">🏠 На главную</button>
+        </div>
+    </div>
+
+    <div id="myModal" class="modal">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <img class="modal-content" id="img01">
+      </div>
+
+    <script>
+        let currentSlide = 1;
+        // Из-за дублирования слайда 6 в оригинальном коде, общее количество слайдов = 9 (если считать, как 1, 2, 3, 4, 6, 6, 7, 8)
+        // Чтобы сохранить функциональность навигации по data-slide="N" (1-8), оставим totalSlides = 8
+        const totalSlides = 8; 
+
+        function showSlide(n) {
+            const slides = document.querySelectorAll('.slide');
+            
+            if (n > totalSlides) {
+                currentSlide = totalSlides;
+            }
+            if (n < 1) {
+                currentSlide = 1;
+            }
+            
+            // Сбрасываем все активные слайды
+            slides.forEach(slide => {
+                slide.classList.remove('active');
+            });
+            
+            // Активируем нужный слайд, используя атрибут data-slide
+            // Поскольку в исходном коде есть два слайда с data-slide="6",
+            // нужно убедиться, что активируется только один.
+            // Проще всего использовать порядковый номер в DOM (currentSlide - 1)
+            // Но чтобы учесть возможные пропуски в нумерации (нет слайда 5),
+            // лучше искать по data-slide.
+            const slidesWithData = document.querySelectorAll(`.slide[data-slide="${currentSlide}"]`);
+            if (slidesWithData.length > 0) {
+                slidesWithData[0].classList.add('active');
+            } else {
+                // Если слайд с таким data-slide не найден (например, пропущен slide 5),
+                // используем порядковый индекс (это может вызвать показ неправильного слайда,
+                // если нумерация data-slide не последовательна, как в случае с двойным "6")
+                slides[currentSlide - 1].classList.add('active');
+            }
+            
+            // Получаем ссылки на элементы навигации
+            const slideCounter = document.getElementById('slideCounter');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            // Обновляем текст счетчика
+            slideCounter.textContent = currentSlide + ' / ' + totalSlides;
+            
+            // Управляем кнопками
+            prevBtn.disabled = currentSlide === 1;
+            
+            if (currentSlide === totalSlides) {
+                // Последний слайд: скрыть кнопку "Вперед" и счетчик
+                nextBtn.style.display = 'none';
+                slideCounter.style.display = 'none';
+            } else {
+                // Все остальные слайды: показать кнопку "Вперед" и счетчик
+                nextBtn.style.display = 'inline-block';
+                slideCounter.style.display = 'inline-block';
+                nextBtn.disabled = false; // Убедимся, что кнопка активна
+            }
+
+        }
+
+        function changeSlide(direction) {
+            currentSlide += direction;
+            showSlide(currentSlide);
+        }
+
+        function goToSlide(n) {
+            currentSlide = n;
+            showSlide(currentSlide);
+        }
+
+        // --- Функциональность модального окна ---
+        const modal = document.getElementById("myModal");
+        const modalImg = document.getElementById("img01");
+
+        function openModal(imgElement) {
+            modal.style.display = "flex"; // Используем flex для центрирования
+            modal.style.alignItems = "center";
+            modal.style.justifyContent = "center";
+            modalImg.src = imgElement.src;
+            // Можно добавить подпись, используя атрибут alt:
+            // document.getElementById("caption").innerHTML = imgElement.alt; 
+        }
+
+        function closeModal() {
+            modal.style.display = "none";
+        }
+
+        // Закрыть модальное окно при клике вне изображения
+        window.onclick = function(event) {
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+        // --- Конец функциональности модального окна ---
+
+        // Показываем первый слайд при загрузке
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>
